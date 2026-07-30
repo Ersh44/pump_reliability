@@ -1,0 +1,13 @@
+streamlit
+numpy
+pandas
+matplotlib
+reportlab
+scipy
+plotly
+requests
+
+# Для ИИ-агента (опционально):
+# Установите Ollama: curl -fsSL https://ollama.com/install.sh | sh
+# Скачайте модель: ollama pull qwen2.5:7b
+# Запустите сервер: ollama serve
