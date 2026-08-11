@@ -88,6 +88,31 @@ pump_reliability/
 streamlit, numpy, pandas, matplotlib, reportlab, scipy, plotly
 ```
 
+## Сессия 31.07.2026 — Миграция на Windows и публикация на GitHub
+
+- **Статус до:** проект готов к публикации (последний незакрытый шаг).
+- **Миграция из WSL** (`\\wsl.localhost\Ubuntu-26.04\home\and` → `C:\Users\And\Documents\Отказоустойвость насоса`):
+  - Перенесён проект `pump_reliability` (с `.git`, без `__pycache__`).
+  - Перенесены настройки: `.config/{opencode,mimocode}`, `.opencode/`, `.mimocode/`, `.agents/skills` (Streamlit-скилл), `.streamlit/`, `auth.json` (opencode/mimocode), `.bashrc/.profile/.bash_logout`.
+  - Не перенесены: `node_modules` (переустановка из package.json), `bin/` (Linux ELF-бинари), `.cache`, `.npm`, `.ollama`, python-окружение `.local/lib`.
+- **Инструменты на Windows:** установлены Git 2.55.0 (winget) и GitHub CLI 2.97.0; git user = `ersh44` / `ersh44@gmail.com`.
+- **GitHub:** авторизация через device-flow (аккаунт **Ersh44**, токен в keyring gh).
+- **Публикация:** репозиторий **https://github.com/Ersh44/pump_reliability** (публичный), ветка `master`, коммит `6665a23` запушен, remote `origin` настроен.
+- **Итог:** проект опубликован. Возможные следующие шаги: описание/README в репо, настройка Streamlit-деплоя (Community Cloud), CI, доработка ИИ-агента.
+
+## Сессия 31.07.2026 (вечер) — Запуск на Windows
+
+- Установлен **Python 3.13.14** (winget, Python.Python.3.13) на Windows.
+- Создано виртуальное окружение **`pump_reliability/.venv`** (Python 3.13.14).
+- Установлены зависимости из `requirements.txt` (streamlit 1.60.0, numpy, pandas 3.0.5, matplotlib 3.11.1, reportlab 5.0.0, scipy 1.18.0, plotly 6.9.0, requests).
+- Приложение **запущено и работает**: `http://localhost:8502` (Streamlit, headless, порт 8502).
+- Команда запуска: `pump_reliability\.venv\Scripts\streamlit run app.py --server.port 8502`
+- Лог процесса: `C:\Users\And\AppData\Local\Temp\opencode\streamlit.log`.
+- **Ollama на Windows НЕ установлена** — ИИ-агент работает в fallback-режиме (база знаний), калькулятор — полнофункционален.
+- В `.gitignore` добавлены: `.venv/`, `.streamlit/`, `.local/`, `.agents/`, `.config/`, `.opencode/`, `.mimocode/` (папки перенесённых настроек не должны попадать в репозиторий).
+- **Статус:** оба изменения (`SESSION_LOG.md`, `.gitignore`) пока НЕ закоммичены. Локальная копия в git отстаёт от GitHub на 0 коммитов (последний `6665a23`).
+- **Следующий шаг:** (по желанию) закоммитить изменения; опционально установить Ollama для ИИ-агента.
+
 ## Запуск
 
 ```bash
@@ -117,6 +142,37 @@ pkill -f streamlit
 - Удалено дублирование расчётов в `calculations/redundancy.py:calc_reserve_curve()`
 - Проект полностью функционален, но ИИ-агента нет — это калькулятор с GUI (Streamlit).
 - **Следующий шаг (обсуждённый):** возможно создание ИИ-агента для анализа отказоустойчивости насоса.
+
+## Сессия 10.08.2026 — RCA-анализ насоса (рабочее место)
+
+- **Рабочая папка (место, которое нужно помнить):** `C:\Users\And\Documents\Отказоустойвость насоса`
+  - Проект: `pump_reliability` (Streamlit-калькулятор отказоустойчивости насосов, GitHub: `Ersh44/pump_reliability`).
+  - Блок-схема RCA: `RCA_блок-схема_насоса.png` (в корне рабочей папки), скрипт генерации: `C:\Users\And\AppData\Local\Temp\opencode\draw_rca.py`.
+- **Контекст изучен:** характеристики насосов, кавитация и NPSHa/NPSHr, методология RCA (root cause analysis).
+- **Итоговая блок-схема RCA** учитывает:
+  - множественные/повторяющиеся отказы (триаж, Pareto, Вейбулл, общие факторы серии, эскалация);
+  - наличие/отсутствие системы мониторинга (СКД);
+  - проверку достоверности данных (шаг 3) с петлёй восполнения (3x).
+- **Open-source компоненты для автоматизации (проверены через GitHub API):**
+  - `MatthewReid854/reliability` (Weibull, RCM, FMEA);
+  - `nasa/ProgPy` (прогнозирование RUL);
+  - `netdata/netdata`, `salesforce/Merlion` (мониторинг и аномалии временных рядов);
+  - датасеты: CWRU (подшипники), NASA C-MAPSS (RUL), `logpai/loghub`.
+- **Возможные следующие шаги:** интегрировать RCA-модуль в `pump_reliability` (вкладка с «отказ → причина → следы → корневая причина → CAPA», 5 Почему, отчёт PDF) и/или подключить `reliability`-пакет для Вейбулла.
+
+## Сессия 10.08.2026 (позже) — ПЛАН ИНТЕГРАЦИИ `reliability` (продолжить завтра)
+
+**Точка остановки:** согласован план подключения open-source библиотеки `reliability` (MatthewReid854/reliability, LGPLv3) к проекту `pump_reliability`. Завтра начинаем с шага 1–2.
+
+**Места интеграции (файлы):**
+- `calculations/weibull.py:28-37` — заменить ручной `scipy.stats.weibull_min.fit` на `reliability.Fitters.Fit_Weibull_2P(failures=..., right_censored=...)` (сейчас нет поддержки цензурированных данных). Сохранить API `run_weibull_analysis`.
+- Новый файл `calculations/recoverable.py` — «Восстановимые системы»: `Mean_Cumulative_Function` и `ROCOF` из `reliability.Repairable_systems` + `optimal_replacement_time` из `Other_functions`. Отвечает на вопрос о повторяющихся отказах (MCF выпуклый = рост интенсивности, линейный = случайные, вогнутый = приработка).
+- `app.py:59-73` — добавить чекбокс метода «Анализ восстановимых систем»; `app.py:111` — блок результатов.
+- `ui/input_form.py` — поле «наработки цензурированных (не отказавших) насосов».
+- `ui/results_display.py` — вывод графиков и интерпретаций.
+- `requirements.txt` — добавить `reliability`; установка в `.venv`: `pip install reliability`.
+
+**План по шагам:** 1) установить пакет; 2) переписать weibull.py; 3) создать recoverable.py; 4) вывод в results_display; 5) чекбокс в app.py.
 
 ## Справка по Streamlit
 

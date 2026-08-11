@@ -6,3 +6,10 @@ __pycache__/
 dist/
 build/
 .pytest_cache/
+.venv/
+.streamlit/
+.local/
+.agents/
+.config/
+.opencode/
+.mimocode/
