@@ -81,6 +81,7 @@ class ReliabilityRequirements:
 @dataclass
 class FailureStatistics:
     failure_times: list = field(default_factory=list)  # массив наработок до отказа, ч
+    censored_times: list = field(default_factory=list)  # наработки ещё не отказавших (цензурированные), ч
     distribution: ReliabilityDistribution = ReliabilityDistribution.EXPONENTIAL
     total_units: int = 1              # количество насосов в парке
     total_operating_hours: float = 0.0  # суммарная наработка парка, ч

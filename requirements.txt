@@ -6,6 +6,7 @@ reportlab
 scipy
 plotly
 requests
+reliability
 
 # Для ИИ-агента (опционально):
 # Установите Ollama: curl -fsSL https://ollama.com/install.sh | sh
